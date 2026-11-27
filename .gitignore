@@ -10,3 +10,5 @@ obj/
 publish/
 appsettings.Development.json
 appsettings.*.local.json
+
+examshield-frontend/
