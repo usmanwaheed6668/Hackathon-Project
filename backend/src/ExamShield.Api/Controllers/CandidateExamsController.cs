@@ -131,7 +131,9 @@ public sealed class CandidateExamsController : ControllerBase
             attemptStatus = attStatus?.ToString(),
             resultsPublished = exam.ResultsPublishedAt is not null,
             serverNow = nowUtc,
-            instructions = exam.Instructions,
+            instructions = string.IsNullOrWhiteSpace(exam.Instructions)
+                ? Array.Empty<string>()
+                : exam.Instructions.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
             passPercentage = exam.PassPercentage,
             multiSelectScoring = exam.MultiSelectScoring.ToString()
         });
@@ -198,8 +200,7 @@ public sealed class CandidateExamsController : ControllerBase
             StartedAt = nowUtc,
             Deadline = deadline,
             LastSeenAt = nowUtc,
-            LastDeviceId = Request.Headers["X-Device-Id"].FirstOrDefault(),
-            RowVersion = Guid.NewGuid().ToByteArray()
+            LastDeviceId = Request.Headers["X-Device-Id"].FirstOrDefault()
         };
 
         var orderedQuestions = exam.ExamQuestions.OrderBy(eq => eq.Order).ToList();

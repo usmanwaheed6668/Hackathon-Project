@@ -162,8 +162,7 @@ public sealed class ExaminerQuestionsController : ControllerBase
             DefaultMarks = req.Marks,
             ModelAnswer = req.Type == QuestionType.Written ? req.ModelAnswer?.Trim() : null,
             CreatedById = userId,
-            IsArchived = false,
-            RowVersion = Guid.NewGuid().ToByteArray()
+            IsArchived = false
         };
 
         if (req.Type != QuestionType.Written && req.Options is not null)
@@ -233,7 +232,6 @@ public sealed class ExaminerQuestionsController : ControllerBase
         q.Difficulty = req.Difficulty;
         q.DefaultMarks = req.Marks;
         q.ModelAnswer = req.Type == QuestionType.Written ? req.ModelAnswer?.Trim() : null;
-        q.RowVersion = Guid.NewGuid().ToByteArray();
 
         _db.QuestionOptions.RemoveRange(q.Options);
         q.Options.Clear();
@@ -277,8 +275,7 @@ public sealed class ExaminerQuestionsController : ControllerBase
             DefaultMarks = source.DefaultMarks,
             ModelAnswer = source.ModelAnswer,
             CreatedById = userId,
-            IsArchived = false,
-            RowVersion = Guid.NewGuid().ToByteArray()
+            IsArchived = false
         };
 
         foreach (var opt in source.Options.OrderBy(o => o.Order))
@@ -320,7 +317,6 @@ public sealed class ExaminerQuestionsController : ControllerBase
         }
 
         q.IsArchived = true;
-        q.RowVersion = Guid.NewGuid().ToByteArray();
         await _db.SaveChangesAsync(ct);
 
         return Ok(new { archived = true, id = q.Id });

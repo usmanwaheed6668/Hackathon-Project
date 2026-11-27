@@ -132,8 +132,7 @@ public sealed class ExaminerImportController : ControllerBase
                 DefaultMarks = marks,
                 ModelAnswer = qType == QuestionType.Written ? modelAnswer : null,
                 CreatedById = userId,
-                IsArchived = false,
-                RowVersion = Guid.NewGuid().ToByteArray()
+                IsArchived = false
             };
 
             if (qType != QuestionType.Written)

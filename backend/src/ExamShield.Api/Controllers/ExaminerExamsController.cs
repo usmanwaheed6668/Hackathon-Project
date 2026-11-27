@@ -146,8 +146,7 @@ public sealed class ExaminerExamsController : ControllerBase
             PassPercentage = 50,
             MultiSelectScoring = MultiSelectScoring.PartialWithPenalty,
             DisputeWindowHours = 48,
-            IsPublished = false,
-            RowVersion = Guid.NewGuid().ToByteArray()
+            IsPublished = false
         };
 
         _db.Exams.Add(exam);
@@ -180,7 +179,6 @@ public sealed class ExaminerExamsController : ControllerBase
         }
 
         exam.IsDeleted = true;
-        exam.RowVersion = Guid.NewGuid().ToByteArray();
         await _db.SaveChangesAsync(ct);
 
         return NoContent();
@@ -297,7 +295,6 @@ public sealed class ExaminerExamsController : ControllerBase
         exam.DisputeWindowHours = req.DisputeWindowHours;
         exam.ShuffleQuestions = req.ShuffleQuestions;
         exam.ShuffleOptions = req.ShuffleOptions;
-        exam.RowVersion = Guid.NewGuid().ToByteArray();
 
         _db.ExamAuditLogs.Add(new ExamAuditLog
         {
@@ -360,7 +357,6 @@ public sealed class ExaminerExamsController : ControllerBase
             });
         }
 
-        exam.RowVersion = Guid.NewGuid().ToByteArray();
         _db.ExamAuditLogs.Add(new ExamAuditLog
         {
             Id = Guid.NewGuid(),
@@ -460,10 +456,11 @@ public sealed class ExaminerExamsController : ControllerBase
                         u.FullName.ToLower().Contains(q) ||
                         u.Email.ToLower().Contains(q))
             .OrderBy(u => u.FullName)
-            .Take(20)
+            .Take(50)
             .Select(u => new
             {
                 id = u.Id,
+                candidateId = u.Id,
                 fullName = u.FullName,
                 email = u.Email
             })
@@ -642,7 +639,6 @@ public sealed class ExaminerExamsController : ControllerBase
 
         exam.IsPublished = true;
         exam.PublishedAt = nowUtc;
-        exam.RowVersion = Guid.NewGuid().ToByteArray();
 
         _db.ExamAuditLogs.Add(new ExamAuditLog
         {
@@ -676,7 +672,6 @@ public sealed class ExaminerExamsController : ControllerBase
         }
 
         exam.IsPublished = false;
-        exam.RowVersion = Guid.NewGuid().ToByteArray();
 
         _db.ExamAuditLogs.Add(new ExamAuditLog
         {
@@ -723,8 +718,7 @@ public sealed class ExaminerExamsController : ControllerBase
             Status = AttemptStatus.InProgress,
             StartedAt = nowUtc,
             Deadline = nowUtc.AddMinutes(duration),
-            LastSeenAt = nowUtc,
-            RowVersion = Guid.NewGuid().ToByteArray()
+            LastSeenAt = nowUtc
         };
 
         var ordered = exam.ExamQuestions.OrderBy(eq => eq.Order).ToList();
@@ -843,12 +837,12 @@ public sealed class ExaminerExamsController : ControllerBase
 
         var checks = new List<object>
         {
-            new { key = "title", label = "Exam title is set", passed = !string.IsNullOrWhiteSpace(exam.Title) },
-            new { key = "schedule", label = "Valid schedule window and duration configured", passed = hasSchedule },
-            new { key = "questions", label = "At least one question assigned", passed = hasQuestions },
-            new { key = "marks", label = $"Assigned marks ({assignedMarks:0.##}) match total marks ({exam.TotalMarks:0.##})", passed = marksMatch },
-            new { key = "candidates", label = "At least one candidate enrolled", passed = hasCandidates },
-            new { key = "instructions", label = "Candidate instructions provided", passed = hasInstructions }
+            new { key = "title", label = "Exam title is set", passed = !string.IsNullOrWhiteSpace(exam.Title), step = "details" },
+            new { key = "schedule", label = "Valid schedule window and duration configured", passed = hasSchedule, step = "details" },
+            new { key = "questions", label = "At least one question assigned", passed = hasQuestions, step = "questions" },
+            new { key = "marks", label = $"Assigned marks ({assignedMarks:0.##}) match total marks ({exam.TotalMarks:0.##})", passed = marksMatch, step = "questions" },
+            new { key = "candidates", label = "At least one candidate enrolled", passed = hasCandidates, step = "candidates" },
+            new { key = "instructions", label = "Candidate instructions provided", passed = hasInstructions, step = "details" }
         };
 
         var canPublish = !string.IsNullOrWhiteSpace(exam.Title) && hasSchedule && hasQuestions && marksMatch && hasCandidates;

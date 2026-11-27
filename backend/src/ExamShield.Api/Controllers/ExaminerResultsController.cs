@@ -309,7 +309,6 @@ public sealed class ExaminerResultsController : ControllerBase
         }
 
         exam.ResultsPublishedAt = nowUtc;
-        exam.RowVersion = Guid.NewGuid().ToByteArray();
 
         foreach (var att in attempts)
         {
@@ -360,7 +359,6 @@ public sealed class ExaminerResultsController : ControllerBase
         }
 
         exam.ResultsPublishedAt = null;
-        exam.RowVersion = Guid.NewGuid().ToByteArray();
 
         var activeReports = await _db.ResultReports
             .Where(r => r.Attempt.ExamId == examId && r.RevokedAt == null)
